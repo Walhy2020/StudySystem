@@ -1,5 +1,5 @@
-import { buildTotalWordCatalog, normalizeLibraryWord } from "./total-word-library.js?v=1.9";
-import { SCENARIOS } from "../data/scenarios.js?v=1.11";
+import { buildTotalWordCatalog, normalizeLibraryWord } from "./total-word-library.js?v=1.10";
+import { SCENARIOS } from "../data/scenarios.js?v=1.12";
 import { createInitialState, localDateString, normalizeState } from "./state.js";
 
 export const WORD_LEARNING_STORAGE_KEY = "mario-word-learning-v1";

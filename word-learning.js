@@ -1,9 +1,9 @@
 import { HanziEngine } from "./src/engine.js";
 import { confirmStudyDialog } from "./src/study-dialog.js?v=1.0";
-import { APP_VERSION, PHASE } from "./src/constants.js?v=1.0.109";
-import { THEME_CONFIGS, speakEnglish } from "./theme-learning.js?v=2.27";
-import { buildThemeCatalog, renderArt } from "./src/theme-overview.js?v=1.20";
-import { buildWordLearningItems, WordLearningStorage } from "./src/word-learning-model.js?v=1.0";
+import { APP_VERSION, PHASE } from "./src/constants.js?v=1.0.110";
+import { THEME_CONFIGS, speakEnglish } from "./theme-learning.js?v=2.28";
+import { buildThemeCatalog, renderArt } from "./src/theme-overview.js?v=1.21";
+import { buildWordLearningItems, WordLearningStorage } from "./src/word-learning-model.js?v=1.1";
 import { PHONETIC_STRESS_MARKS, splitPhonetic } from "./src/phonetic-segmenter.js?v=1.0";
 
 const items = buildWordLearningItems(buildThemeCatalog(THEME_CONFIGS));

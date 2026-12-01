@@ -1,4 +1,4 @@
-import { collectNewScenarioVocabulary, knownScenarioWords, normalizeWord } from "./scenario-vocabulary.js?v=1.19";
+import { collectNewScenarioVocabulary, knownScenarioWords, normalizeWord } from "./scenario-vocabulary.js?v=1.20";
 
 const el = (tag, text, className) => {
   const node = document.createElement(tag);

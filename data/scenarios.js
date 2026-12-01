@@ -1,4 +1,5 @@
 import { DAILY_LIFE_SCENARIOS } from "./daily-life-scenarios.js?v=1.2";
+import { buildFamilyPdfScenarios } from "./family-pdf-scenarios.js?v=1.0";
 const tokens = (values) => Object.freeze(values.map(([text, phonetic]) => Object.freeze({ text, phonetic })));
 const line = (id, speaker, text, phonetic, chinese, tokenValues, focusObject = null) => Object.freeze({
   id, speaker, text, phonetic, chinese, tokens: tokens(tokenValues), ...(focusObject ? { focusObject } : {}),
@@ -229,7 +230,7 @@ export const CLASSROOM_COMMAND_PRACTICE = Object.freeze([
   return Object.freeze({ id: `match-${correct}`, promptId: answerId, answerId, optionIds: Object.freeze(options) });
 }));
 
-export const SCENARIOS = Object.freeze([
+const originalScenarios = [
   Object.freeze({
     id: "first-meeting",
     number: 1,
@@ -313,7 +314,9 @@ export const SCENARIOS = Object.freeze([
     focusObjects: CLASSROOM_COMMAND_OBJECTS,
   }),
   ...DAILY_LIFE_SCENARIOS,
-]);
+];
+
+export const SCENARIOS = Object.freeze([...originalScenarios, ...buildFamilyPdfScenarios(originalScenarios)]);
 
 export function scenarioById(id) {
   return SCENARIOS.find((scenario) => scenario.id === id) || null;

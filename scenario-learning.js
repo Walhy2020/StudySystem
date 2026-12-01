@@ -1,5 +1,5 @@
-import { SCENARIOS, scenarioById, scenarioLineById } from "./data/scenarios.js?v=1.11";
-import { initializeScenarioWords } from "./src/scenario-workshop.js?v=1.20";
+import { SCENARIOS, scenarioById, scenarioLineById } from "./data/scenarios.js?v=1.12";
+import { initializeScenarioWords } from "./src/scenario-workshop.js?v=1.21";
 import { createDialoguePlayback } from "./src/scenario-playback.js?v=1.1";
 
 export { SCENARIOS };

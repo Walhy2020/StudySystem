@@ -1,15 +1,9 @@
-import { THEME_CONFIGS } from "../theme-learning.js?v=2.27";
-import { buildThemeCatalog } from "./theme-overview.js?v=1.20";
-import { totalLearnedWordSet } from "./total-word-library.js?v=1.9";
-import { FIRST_MEETING_VOCABULARY } from "../data/scenarios.js?v=1.11";
-export { FIRST_MEETING_VOCABULARY };
-export const normalizeWord = (value) => String(value || "").trim().toLowerCase().replaceAll("’", "'");
-const CONTRACTIONS = { "i'm": ["i", "am"], "you're": ["you", "are"], "we're": ["we", "are"], "they're": ["they", "are"], "it's": ["it", "is"], "he's": ["he", "is"], "she's": ["she", "is"], "don't": ["do", "not"], "can't": ["can", "not"], "i've": ["i", "have"], "i'll": ["i", "will"] };
-export function dialogueWords(text, names = []) {
-  const excluded = new Set(names.map(normalizeWord));
-  const homeContractions = { "let's": ["let", "us"], "here's": ["here", "is"] };
-  return [...new Set((normalizeWord(text).match(/[a-z]+(?:'[a-z]+)*/g) || []).flatMap((word) => CONTRACTIONS[word] || homeContractions[word] || [word]).filter((word) => !excluded.has(word)))];
-}
+import { THEME_CONFIGS } from "../theme-learning.js?v=2.28";
+import { buildThemeCatalog } from "./theme-overview.js?v=1.21";
+import { totalLearnedWordSet } from "./total-word-library.js?v=1.10";
+import { FIRST_MEETING_VOCABULARY } from "../data/scenarios.js?v=1.12";
+import { dialogueWords, normalizeWord } from "./dialogue-words.js?v=1.0";
+export { FIRST_MEETING_VOCABULARY, dialogueWords, normalizeWord };
 export function knownScenarioWords(storage, learnedWords = [], suffix = "") {
   const known = totalLearnedWordSet(storage, buildThemeCatalog(THEME_CONFIGS), { suffix });
   for (const word of learnedWords) if (typeof word === "string") known.add(normalizeWord(word));

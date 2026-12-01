@@ -1,5 +1,5 @@
 import { PHONETIC_STRESS_MARKS, splitPhonetic } from "./src/phonetic-segmenter.js?v=1.0";
-import { initializeThemeProgress } from "./src/theme-overview.js?v=1.20";
+import { initializeThemeProgress } from "./src/theme-overview.js?v=1.21";
 import { BE_CONTRACTION_PAIRS, BE_CONTRACTION_WORDS } from "./data/be-contractions.js?v=1.1";
 
 export { BE_CONTRACTION_PAIRS, BE_CONTRACTION_WORDS };

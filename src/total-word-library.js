@@ -1,5 +1,6 @@
 import { BOOK1_ITEMS } from "../data/book1.js";
-import { SCENARIOS } from "../data/scenarios.js?v=1.11";
+import { SCENARIOS } from "../data/scenarios.js?v=1.12";
+import { dialogueWords, normalizeWord } from "./dialogue-words.js?v=1.0";
 
 export const TOTAL_WORD_SOURCE_KEYS = Object.freeze({
   theme: "mario-theme-learned-v1",
@@ -7,12 +8,7 @@ export const TOTAL_WORD_SOURCE_KEYS = Object.freeze({
   scenario: "mario-scenario-learning-v1",
 });
 
-export const normalizeLibraryWord = (value) => String(value || "").trim().toLowerCase().replaceAll("’", "'");
-const CONTRACTIONS = Object.freeze({ "i'm": ["i", "am"], "you're": ["you", "are"], "they're": ["they", "are"], "it's": ["it", "is"] });
-
-function wordsInText(text) {
-  return (normalizeLibraryWord(text).match(/[a-z]+(?:'[a-z]+)*/g) || []).flatMap((word) => CONTRACTIONS[word] || [word]);
-}
+export const normalizeLibraryWord = normalizeWord;
 
 function read(storage, key) {
   try {
@@ -81,7 +77,7 @@ export function buildTotalWordCatalog(themeCatalog, { bookItems = BOOK1_ITEMS, s
     })),
     ...scenarios.flatMap((scenario) => (scenario.vocabulary || []).map((entry) => {
       const word = normalizeLibraryWord(entry.word);
-      const sourceLine = scenario.lines.find((line) => wordsInText(line.text).includes(word));
+      const sourceLine = scenario.lines.find((line) => dialogueWords(line.text).includes(word));
       return {
         key: `total:${word}`,
         word,

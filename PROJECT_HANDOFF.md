@@ -1,13 +1,26 @@
 # StudySystem cross-device handoff
 
-Last updated: 2026-11-25
+Last updated: 2026-12-01
 Repository: `https://github.com/Walhy2020/StudySystem.git`
 Branch: `main`
 Baseline before this handoff document: `3a6815d`
 
 ## Company-computer quick start
 
-System display version: **v1.0.109** (2026-11-25). Add alphabet.html before IPA in learning/selection navigation.
+System display version: **v1.0.110** (2026-12-01). Add the eight Dad/Child lessons from
+家庭亲子英语对话 PDF, four original lines each, with aligned British IPA and translations.
+Scenario IDs start with `family-`; cards 12–19 follow the original eleven lessons and reuse the
+Dad/Brother sprites and context art. The washing illustration adapts the existing Book1 soap art.
+New vocabulary follows authored order and uses the shared dialogue tokenizer. Scenario mode now
+contains 19 scenes, 149 lines and 166 vocabulary terms. The overall catalog has 342 definitions;
+its learned library still tracks actual study. Refresh the page to load the new entries.
+
+Validation: all 32 source lines match the PDF's English, Chinese and speakers.
+Syntax, 327 Node tests and knowledge checks pass. Microsoft Edge at 1440px and 390px
+verified every new card and dialogue, picture loading, the practice flow, progress
+restoration and the new words in both shared catalogs. Speech requests used a mock.
+
+Previous **v1.0.109** (2026-11-25). Add alphabet.html before IPA in learning/selection navigation.
 26 stable alphabet-a through alphabet-z records pair uppercase/lowercase; directly reuse PhoneticsEngine.
 Three new items, one correct each, manual finish; full non-mastered review0–26, wrong-item3 repairs,
 immediate star exclusion and inline return. Storage is mario-alphabet-v1 only, no migration.

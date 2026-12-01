@@ -10,10 +10,17 @@ class MemoryStorage {
   setItem(key, value) { this.writes.push(key); this.values.set(key, String(value)); }
 }
 
-test("十一个情景包含准确对话、逐词英式音标和中文", () => {
-  assert.equal(SCENARIOS.length, 11);
+test("十九个情景包含准确对话、逐词英式音标和中文", () => {
+  assert.equal(SCENARIOS.length, 19);
   assert.equal(FIRST_MEETING_LINES.length, 6);
   assert.equal(WHAT_IS_IT_LINES.length, 14);
+  const family = SCENARIOS.filter(scene => scene.id.startsWith("family-"));
+  assert.deepEqual(family.map(scene => scene.number), [12, 13, 14, 15, 16, 17, 18, 19]);
+  for (const scene of family) {
+    assert.equal(scene.lines.length, 4);
+    assert.deepEqual([...new Set(scene.lines.map(line => line.speaker))].sort(), ["Child", "Dad"]);
+    assert.ok(scene.lines.every(line => line.chinese && line.tokens.every(token => token.phonetic !== "/undefined/")));
+  }
   assert.deepEqual(WHAT_IS_IT_LINES.slice(-3).map(({ text }) => text), [
     "They're red.",
     "Red? No, Leo. They're green erasers.",
@@ -103,8 +110,8 @@ test("情景页面资源、三个阶段、手动声音按钮和独立导航齐�
     readFile(new URL("../scenario-learning.js", import.meta.url), "utf8"),
   ]);
   assert.match(html, /scenario-learning\.css\?v=2\.9/);
-  assert.match(html, /scenario-learning\.js\?v=2\.17/);
-  assert.match(script, /scenario-workshop\.js\?v=1\.20/);
+  assert.match(html, /scenario-learning\.js\?v=2\.18/);
+  assert.match(script, /scenario-workshop\.js\?v=1\.21/);
   assert.match(script, /scenario-playback\.js\?v=1\.1/);
   assert.doesNotMatch(html, /id="playDialogue"|id="dialogueLineList"/);
   assert.match(html, /id="continuousDialogue"/);
@@ -116,7 +123,7 @@ test("情景页面资源、三个阶段、手动声音按钮和独立导航齐�
   assert.match(script, /scenarioObjectFocus\.classList\.add\("is-breathing"\)/);
   assert.doesNotMatch(css, /#fff7ae|#fffbd6/);
   assert.doesNotMatch(css, /outline:4px dashed/);
-  assert.match(script, /scenarios\.js\?v=1\.11/);
+  assert.match(script, /scenarios\.js\?v=1\.12/);
   assert.match(html, /id="learnStage"/);
   assert.match(html, /id="practiceStage"/);
   assert.match(html, /id="wordsStage"/);
@@ -149,7 +156,7 @@ test("情景使用内置imagegen正式PNG和独立文具强调图，无网页生
   assert.equal(classroomPng.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
   assert.equal(classroomPng.readUInt32BE(16), 1254);
   assert.equal(classroomPng.readUInt32BE(20), 1254);
-  assert.match(workshop, /scenario-vocabulary\.js\?v=1\.19/);
+  assert.match(workshop, /scenario-vocabulary\.js\?v=1\.20/);
   assert.equal((html.match(/assets\/scenarios\/first-meeting-v1\.png/g) || []).length, 1);
   assert.equal((html.match(/assets\/scenarios\/what-is-it-classroom-v1\.png/g) || []).length, 1);
   for (const actor of ["mia", "leo"]) {

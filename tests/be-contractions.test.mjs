@@ -50,7 +50,7 @@ test("主题只写原主题key，旧单词保留，十二个表达只在明确�
   for (const word of learned) assert.ok(renderArt(word).includes(word.formLabel));
   assert.deepEqual([...new Set(writes)], ["mario-theme-learned-v1"]);
   assert.equal(new ThemeLearnedStore(catalog, storage).isThemeLearned("beContractions"), true);
-  assert.equal(buildTotalWordCatalog(catalog).length, 290);
+  assert.equal(buildTotalWordCatalog(catalog).length, 342);
 });
 
 test("独立单词模块自动加入十二个表达，规范化ID不变且图片侧没有文字答案", () => {

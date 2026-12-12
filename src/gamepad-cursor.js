@@ -1,5 +1,5 @@
 (function () {
-  const PAGES = ["index.html", "pinyin.html", "alphabet.html", "word-learning.html", "book-learning.html", "theme-learning.html",
+  const PAGES = ["index.html", "pinyin.html", "alphabet.html", "letter-cards.html", "word-learning.html", "book-learning.html", "theme-learning.html",
     "scenario-learning.html", "review-learning.html", "phonetics.html", "games.html", "bomb-game.html", "snake-game.html"];
   const DEADZONE = 0.25;
   const SPEED = 650;
@@ -81,6 +81,7 @@
   const activeDocument = () => activeWindow()?.document;
   const pathname = () => new URL(shell?.currentUrl() || location.href).pathname;
   const isGame = () => ["bomb-game.html", "snake-game.html"].some(page => pathname() === base.pathname + page);
+  const isLetterCards = () => pathname() === base.pathname + "letter-cards.html";
   const isLearningSpacePage = () => pathname() === base.pathname ||
     ["index.html", "word-learning.html", "theme-learning.html"].some(page => pathname() === base.pathname + page);
   function moduleEvent(type, options) {
@@ -115,6 +116,7 @@
   let menu = false, hovered = null, popup = null;
   let fullscreenPending = false;
   let viewHeld = true;
+  let letterTurnArmed = false;
 
   function overlayHost() { return shell?.overlayHost() || document.fullscreenElement || document.body; }
   function syncOverlayHost() {
@@ -283,7 +285,7 @@
   }
   function suspend() {
     restoreHorizontalSnap();
-    armed = false; previous = {};
+    armed = false; previous = {}; letterTurnArmed = false;
     pointer.hidden = true; help.hidden = true;
     setHover(null); setMenu(false); closePopup();
   }
@@ -316,7 +318,7 @@
       previous = buttons;
       // Visibility is not input permission. Preserve the restored cursor while
       // held navigation buttons/sticks still require release before any action.
-      if (!isGame() || shell?.isNavigating()) { setMenu(true); pointer.hidden = false; }
+      if ((!isGame() && !isLetterCards()) || shell?.isNavigating()) { setMenu(true); pointer.hidden = false; }
       return;
     }
     if (!isGame() && !shell?.isNavigating() && buttons.back && !previous.back) {
@@ -324,6 +326,21 @@
     }
     if (buttons.fullscreen && !previous.fullscreen) void toggleFullscreen();
     if (buttons.mute && !previous.mute) window.STUDY_AUDIO?.toggle();
+    if (isLetterCards() && !shell?.isNavigating()) {
+      const leftPressed = pressed(pad, 14), rightPressed = pressed(pad, 15);
+      const horizontal = [axis(0), axis(2)];
+      // Recenter before another turn, including when arriving with a stick held.
+      if (!leftPressed && !rightPressed && horizontal.every(value => Math.abs(value) <= DEADZONE)) letterTurnArmed = true;
+      const left = leftPressed || horizontal.some(value => value <= -.55);
+      const right = rightPressed || horizontal.some(value => value >= .55);
+      if (letterTurnArmed && left !== right) {
+        letterTurnArmed = false;
+        moduleEvent("studysystem:letter-turn", { detail: left ? -1 : 1 });
+      }
+      pointer.hidden = true; help.hidden = true; setHover(null);
+      previous = buttons;
+      return;
+    }
     if (!shell?.isNavigating() && isLearningSpacePage() && buttons.toggle && !previous.toggle) {
       const target = activeDocument()?.activeElement;
       if (!target?.matches("input,select,textarea") && !target?.isContentEditable) {
@@ -364,11 +381,11 @@
     restoreHorizontalSnap();
     const visible = !pointer.hidden;
     rememberPosition(); setMenu(false); setHover(null); closePopup();
-    inputCapture = false; window.STUDY_CONTROLLER_MOUSE?.setCapture(false);
+    inputCapture = false; letterTurnArmed = false; window.STUDY_CONTROLLER_MOUSE?.setCapture(false);
     pointer.hidden = !visible;
   });
   window.addEventListener("studysystem:module-ready", () => {
-    if (isGame()) setMenu(false);
+    if (isGame() || isLetterCards()) setMenu(false);
   });
   window.addEventListener("gamepaddisconnected", suspend);
   window.addEventListener("studysystem:update-prompt", suspend);

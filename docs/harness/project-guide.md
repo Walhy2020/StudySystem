@@ -17,7 +17,8 @@
 | theme | theme-learning.html；theme-learning.js、src/theme-overview.js | 主题内容、学习与练习；显式学习证据参与已学词聚合 | tests/theme-learning.test.mjs；tests/theme-browser-acceptance.mjs |
 | scenario | scenario-learning.html；scenario-learning.js、data/scenarios.js | 每个情景单独续学；对话完成和单词学会是不同记录 | tests/scenario-learning.test.mjs；tests/learning-reveal-browser.mjs |
 | review | review-learning.html；review-learning.js、src/total-word-library.js、src/review-progress.js | 仅复习三个源模块实际学过的词；保存本轮及记忆标记 | tests/total-word-library.test.mjs；tests/review-progress.test.mjs；tests/review-progress-browser.mjs |
-| alphabet | alphabet.html；data/alphabet.js、src/alphabet-app.js、src/alphabet-storage.js | 26字母大小写配对；直接复用音标引擎，复习全部未掌握项 | tests/alphabet.test.mjs；tests/alphabet-browser.mjs |
+| alphabet | alphabet.html；data/alphabet.js、src/alphabet-app.js、src/alphabet-storage.js | 原字母学习页，导航中暂时隐藏；复习全部未掌握项 | tests/alphabet.test.mjs；tests/alphabet-browser.mjs |
+| letter-cards | letter-cards.html；src/letter-cards.js | 可见的字母入口。每页显示同色大小写，用按钮或手柄翻页 | tests/letter-cards-browser.mjs |
 | phonetics | phonetics.html；src/phonetics-engine.js、src/phonetics-storage.js | 48 IPA；每次复习全部未 mastered 项；新学每项认识一次后手动完成 | tests/phonetics-engine.test.mjs；tests/phonetics-browser-acceptance.mjs |
 | bomb | bomb-game.html；bomb-game.js、src/bomb-gamepad.js | 独立游戏进度；每关五个不同目标字；保留控件原生键盘行为 | tests/bomb-game.test.mjs；tests/bomb-browser-acceptance.mjs |
 | snake | snake-game.html；snake-game.js、src/snake-learning.js、src/snake-ecosystem.js、src/snake-actions.js、src/snake-config.js、src/snake-tuning.js、src/snake-bindings.js | 小飞星汉字长龙；100字池、每批五字自动接续、双向题与同音排除；六边形选项、全屏仅目标；找错掉尾、吸取、同向加速及定时中毒/星星解毒，参数与快捷键可配置；演示不写正式进度 | tests/snake-learning.test.mjs；tests/snake-actions.test.mjs；tests/snake-browser.mjs；tests/snake-tuning-browser.mjs |

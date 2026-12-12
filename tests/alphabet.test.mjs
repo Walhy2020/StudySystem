@@ -77,10 +77,12 @@ test("alphabet save/reset never imports or writes other module keys, even with a
   assert.equal(fixture({ namespace: "letter-test" }).storage.key, `${ALPHABET_STORAGE_KEY}:test:letter-test`);
 });
 
-test("all learning and selection pages link to alphabet immediately before IPA", () => {
+test("the visible alphabet tab opens letter cards and the old lesson stays accessible by URL", () => {
   for (const page of ["index", "pinyin", "word-learning", "book-learning", "theme-learning", "scenario-learning", "review-learning", "alphabet", "phonetics", "games"]) {
     const html = readFileSync(new URL(`../${page}.html`, import.meta.url), "utf8");
     const nav = html.match(/<nav[\s\S]*?<\/nav>/)[0];
+    assert.match(nav, /href="\.\/letter-cards\.html">字母</, page);
+    assert.doesNotMatch(nav, /href="\.\/alphabet\.html"/, page);
     assert.ok(nav.indexOf(">字母<") < nav.indexOf(">音标<"), page);
     assert.equal((nav.match(/>字母</g) || []).length, 1, page);
   }

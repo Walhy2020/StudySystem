@@ -1,0 +1,77 @@
+:root {
+  --letter-color: #c23252;
+  --letter-tint: color-mix(in srgb, var(--letter-color) 11%, white);
+  font-family: system-ui, sans-serif;
+  color: #253453;
+  background: #fff;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.letter-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(12px, 2.8vw, 36px);
+  background: radial-gradient(ellipse at 50% 48%, white 24%, var(--letter-tint) 100%);
+}
+
+.letter-toolbar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: #fff;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.letter-pair {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  align-self: center;
+  gap: .07em;
+  color: var(--letter-color);
+  font: 700 min(39vw, 62dvh) / 1.12 Verdana, Arial, sans-serif;
+  user-select: none;
+}
+
+.letter-controls {
+  align-self: end;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(18px, 4vw, 48px);
+  width: min(100%, 440px);
+  margin-inline: auto;
+}
+
+.letter-controls button {
+  min-height: clamp(56px, 9dvh, 88px);
+  border: 0;
+  border-radius: 21px;
+  background: var(--letter-color);
+  color: white;
+  font: 700 clamp(32px, 6vmin, 54px) / 1 system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.letter-controls button:hover { filter: brightness(.9); }
+.letter-controls button:active { transform: scale(.96); }
+:where(.letter-controls button, .letter-toolbar a):focus-visible {
+  outline: 3px solid #253453;
+  outline-offset: 4px;
+}
+
+#letterPosition {
+  color: #43506a;
+  font-size: clamp(15px, 2.5vmin, 22px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

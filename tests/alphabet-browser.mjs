@@ -47,7 +47,7 @@ try {
     };
     await load();
     assert.equal(await page.locator("#appVersionLabel").textContent(), `v${APP_VERSION}`);
-    assert.equal(await page.locator("nav [aria-current=page]").textContent(), "字母");
+    assert.equal(await page.locator('nav [href="./letter-cards.html"]').textContent(), "字母");
     assert.equal((await page.evaluate(() => window.__ALPHABET_APP__.getItems())).length, 26);
     await geometry();
     if (width === 390) await page.locator("#startDaily").tap();
@@ -128,12 +128,13 @@ try {
     for (const [key, value] of Object.entries(saved)) assert.equal(value, JSON.stringify({ alphabetSentinel: key }));
     assert.ok((await page.evaluate(() => window.alphabetWrites)).every(key => key === "mario-alphabet-v1:test:alphabet-browser"));
 
-    // Actual top-level navigation retains one shell owner and loads the alphabet frame.
+    // The hidden lesson is still routable by URL and uses the same shell owner.
     await page.goto(base + "games.html");
-    await page.locator('nav [href="./alphabet.html"]').focus(); await page.keyboard.press("Enter");
+    assert.equal(await page.locator('nav [href="./alphabet.html"]').count(), 0);
+    await page.evaluate(() => window.STUDY_FULLSCREEN_SHELL.navigate("./alphabet.html"));
     const frame = await (await page.locator("#study-module-frame").elementHandle()).contentFrame();
     await frame.waitForFunction(() => window.__ALPHABET_APP__);
-    assert.equal(await frame.locator("nav [aria-current=page]").textContent(), "字母");
+    assert.equal(await frame.locator('nav [href="./letter-cards.html"]').textContent(), "字母");
     assert.equal(await page.locator("#study-gamepad-cursor").count(), 1);
     assert.equal(await frame.locator("#study-gamepad-cursor").count(), 0);
     await frame.locator("#startReview").click();

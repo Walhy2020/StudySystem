@@ -1,13 +1,24 @@
 # StudySystem cross-device handoff
 
-Last updated: 2026-12-01
+Last updated: 2026-12-12
 Repository: `https://github.com/Walhy2020/StudySystem.git`
 Branch: `main`
 Baseline before this handoff document: `3a6815d`
 
 ## Company-computer quick start
 
-System display version: **v1.0.110** (2026-12-01). Add the eight Dad/Child lessons from
+System display version: **v1.0.111** (2026-12-12). The visible 字母 tab opens
+`letter-cards.html` at Aa. Each A–Z pair has a distinctive color shared by both cases.
+Buttons, keyboard arrows, either horizontal stick, and the D-pad turn one page
+per gesture, wrapping A/Z. The shared cursor routes input only to the active
+card page. R1 and R2 still return and toggle fullscreen. The old `alphabet.html`
+lesson and its save remain available by direct URL. The new page stores no progress.
+
+Validation: Edge at 1440px and 390px checked all 26 letter pairs and colors,
+touch/click, keyboard, simulated gamepad gestures, fullscreen, and return to the
+home module. The legacy letter learning and review checks passed at both widths.
+
+Previous **v1.0.110** (2026-12-01). Add the eight Dad/Child lessons from
 家庭亲子英语对话 PDF, four original lines each, with aligned British IPA and translations.
 Scenario IDs start with `family-`; cards 12–19 follow the original eleven lessons and reuse the
 Dad/Brother sprites and context art. The washing illustration adapts the existing Book1 soap art.

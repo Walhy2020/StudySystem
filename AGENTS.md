@@ -18,7 +18,7 @@ The application is a build-free local learning website served by `server.py`.
 - `pinyin.html`, `pinyin.css`, `src/pinyin-*`, `data/pinyin.js`: standalone 63-item Pinyin module, reusing the IPA learning policy with independent state.
 - `word-learning.html`, `word-learning.css`, `word-learning.js`, `src/word-learning-model.js`: standalone English vocabulary module; directly reuses HanziEngine with a definition catalog automatically merged from Book1, themes and scenarios, deduplicated by normalized spelling.
 - `alphabet.html`, `alphabet.css`, `data/alphabet.js`, `src/alphabet-*`: 26 English letters A–Z, upper/lower case paired; directly reuses PhoneticsEngine with independent state.
-- `letter-cards.html`, `letter-cards.css`, `src/letter-cards.js`: visible Alphabet tab. Opens directly at Aa and cycles through large same-color letter pairs with buttons, keyboard, or controller. The old alphabet lesson is temporarily hidden from navigation.
+- `letter-cards.html`, `letter-cards.css`, `src/letter-cards.js`: visible Alphabet tab. Opens at Aa and Bb, with two letters per page and matching colors for their uppercase and lowercase forms. Keyboard or controller turns pages. The top-right slide mode advances every five seconds. The old alphabet lesson is temporarily hidden from navigation.
 - `module-navigation.css`: shared responsive navigation for nine learning modules and the independent Games tab.
 - `games.html`, `games.css`: independent top-level game selection, using the scenario card layout; Bomb and Snake enter here and return here.
 - `theme-learning.html`, `theme-learning.css`, `theme-learning.js`: themed English learning.

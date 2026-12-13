@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.0.111";
+export const APP_VERSION = "1.0.112";
 export const SCHEMA_VERSION = 1;
 export const WORD_BANK_VERSION = 1;
 export const CHARACTER_COUNT = 1600;

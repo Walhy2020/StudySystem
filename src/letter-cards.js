@@ -1,32 +1,62 @@
 import { ALPHABET_ITEMS } from "../data/alphabet.js?v=1.0";
 
 const colors = [
-  "#c23252", "#a74412", "#9b6200", "#517514", "#167a46", "#007770", "#1972a1",
-  "#315bc0", "#5746b1", "#87469d", "#a83874", "#b73335", "#b25712",
-  "#816c00", "#38743b", "#007e5d", "#006c89", "#3450a4", "#6d43a6",
-  "#9d3b60", "#aa3e54", "#93502b", "#6c7322", "#287759", "#246ca4", "#783fa0",
+  "#9d5064", "#9a6846", "#81733d", "#66764c", "#4b7864", "#3e7774", "#487495",
+  "#536da0", "#6d6497", "#80618a", "#915b7d", "#99596a", "#936349",
+  "#777044", "#5c7655", "#4a7970", "#4d7186", "#5b6c97", "#716394",
+  "#855d82", "#8c5d70", "#815f50", "#707044", "#57755b", "#4e7184", "#755e8d",
 ];
-const upper = document.getElementById("upperLetter");
-const lower = document.getElementById("lowerLetter");
-const position = document.getElementById("letterPosition");
-let index = 0;
+const pairs = [...document.querySelectorAll(".letter-pair")];
+const toggleSlide = document.getElementById("toggleSlide");
+const pageCount = ALPHABET_ITEMS.length / pairs.length;
+const slideDelay = 5000;
+let page = 0;
+let slideTimer = null;
 
-function turn(direction) {
-  index = (index + direction + ALPHABET_ITEMS.length) % ALPHABET_ITEMS.length;
-  const item = ALPHABET_ITEMS[index];
-  upper.textContent = item.upper;
-  lower.textContent = item.lower;
-  position.textContent = `${index + 1} / ${ALPHABET_ITEMS.length}`;
-  document.documentElement.style.setProperty("--letter-color", colors[index]);
+for (let index = colors.length - 1; index > 0; index--) {
+  const pick = Math.floor(Math.random() * (index + 1));
+  [colors[index], colors[pick]] = [colors[pick], colors[index]];
 }
 
-document.getElementById("previousLetter").addEventListener("click", () => turn(-1));
-document.getElementById("nextLetter").addEventListener("click", () => turn(1));
-window.addEventListener("studysystem:letter-turn", event => turn(event.detail));
+function render() {
+  pairs.forEach((pair, offset) => {
+    const index = page * pairs.length + offset;
+    const { upper, lower } = ALPHABET_ITEMS[index];
+    pair.children[0].textContent = upper;
+    pair.children[1].textContent = lower;
+    pair.style.setProperty("--letter-color", colors[index]);
+  });
+}
+
+function turn(direction) {
+  page = (page + direction + pageCount) % pageCount;
+  render();
+}
+
+function setSlideMode(active) {
+  clearInterval(slideTimer);
+  slideTimer = active ? setInterval(() => turn(1), slideDelay) : null;
+  toggleSlide.setAttribute("aria-pressed", String(active));
+  toggleSlide.textContent = active ? "停止幻灯片" : "幻灯片模式";
+}
+
+toggleSlide.addEventListener("click", () => {
+  setSlideMode(slideTimer === null);
+});
+function manualTurn(direction) {
+  turn(direction);
+  if (slideTimer !== null) setSlideMode(true);
+}
+
+window.addEventListener("studysystem:letter-turn", event => manualTurn(event.detail));
+window.addEventListener("pagehide", () => setSlideMode(false));
+window.addEventListener("studysystem:fullscreen-navigation", () => setSlideMode(false));
 document.addEventListener("keydown", event => {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
   const direction = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
   if (!direction) return;
   event.preventDefault();
-  if (!event.repeat) turn(direction);
+  if (!event.repeat) manualTurn(direction);
 });
+
+render();

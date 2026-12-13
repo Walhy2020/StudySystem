@@ -17,6 +17,7 @@ try {
       Object.defineProperty(navigator, "getGamepads", { value: () => [window.__pad] });
     });
     const page = await context.newPage(), errors = [];
+    await page.clock.install();
     page.on("pageerror", error => errors.push(error.message));
     page.on("response", response => { if (response.status() >= 400) errors.push(response.url()); });
     await page.goto(base + "games.html");
@@ -26,41 +27,66 @@ try {
     if (width === 390) await tab.tap();
     else await tab.press("Enter");
     const content = page.frameLocator("#study-module-frame");
-    const upper = content.locator("#upperLetter");
-    const lower = content.locator("#lowerLetter");
-    const previous = content.locator("#previousLetter"), next = content.locator("#nextLetter");
-    await upper.waitFor();
+    const pairs = content.locator(".letter-pair");
+    const visibleLetters = () => pairs.evaluateAll(nodes => nodes.map(pair => pair.children[0].textContent).join(""));
+    const slide = content.locator("#toggleSlide");
+    await pairs.first().waitFor();
     await page.waitForFunction(() => !window.STUDY_FULLSCREEN_SHELL.isNavigating());
-    assert.equal(await upper.textContent(), "A");
+    assert.equal(await visibleLetters(), "AB");
+    assert.equal(await content.locator("main > *").count(), 2, "only the toolbar and letters");
+    assert.equal(await slide.getAttribute("aria-pressed"), "false");
     await page.screenshot({ path: `tmp/letter-cards-${width}.png` });
 
     const colors = new Set();
-    for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
-      assert.equal(await upper.textContent(), letter);
-      assert.equal(await lower.textContent(), letter.toLowerCase());
-      const colorsAndGeometry = await content.locator("#letterPair").evaluate(pair => {
-        const colors = [...pair.children].map(node => getComputedStyle(node).color);
-        const bounds = [...pair.children].map(node => node.getBoundingClientRect());
+    for (const letters of "ABCDEFGHIJKLMNOPQRSTUVWXYZ".match(/../g)) {
+      assert.equal(await visibleLetters(), letters);
+      const cards = await pairs.evaluateAll(nodes => nodes.map(pair => {
+        const glyphs = [...pair.children];
         return {
-          colors, size: parseFloat(getComputedStyle(pair).fontSize),
-          fits: bounds.every(rect => rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight),
+          text: glyphs.map(node => node.textContent).join(""),
+          colors: glyphs.map(node => getComputedStyle(node).color),
+          size: parseFloat(getComputedStyle(pair).fontSize),
+          fits: glyphs.every(node => {
+            const rect = node.getBoundingClientRect();
+            return rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight;
+          }),
           noScroll: document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight,
         };
-      });
-      assert.equal(colorsAndGeometry.colors[0], colorsAndGeometry.colors[1], letter);
-      assert.ok(colorsAndGeometry.fits && colorsAndGeometry.noScroll, letter);
-      assert.ok(colorsAndGeometry.size > (width === 390 ? 125 : 350), letter);
-      colors.add(colorsAndGeometry.colors[0]);
-      if (letter === "W") await page.screenshot({ path: `tmp/letter-cards-wide-${width}.png` });
-      if (width === 390) await next.tap();
-      else await next.click();
+      }));
+      assert.equal(cards.length, 2);
+      for (const [offset, card] of cards.entries()) {
+        assert.equal(card.text, letters[offset] + letters[offset].toLowerCase());
+        assert.equal(card.colors[0], card.colors[1], letters);
+        assert.ok(card.fits && card.noScroll, letters);
+        assert.ok(card.size > (width === 390 ? 125 : 250), letters);
+        colors.add(card.colors[0]);
+      }
+      if (letters === "WX") await page.screenshot({ path: `tmp/letter-cards-wide-${width}.png` });
+      await page.keyboard.press("ArrowRight");
     }
     assert.equal(colors.size, 26);
-    assert.equal(await upper.textContent(), "A");
-    await previous.press("ArrowLeft");
-    assert.equal(await upper.textContent(), "Z");
-    await previous.press("ArrowRight");
-    assert.equal(await upper.textContent(), "A");
+    assert.equal(await visibleLetters(), "AB");
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await visibleLetters(), "YZ");
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await visibleLetters(), "AB");
+
+    if (width === 390) await slide.tap();
+    else await slide.click();
+    assert.equal(await slide.getAttribute("aria-pressed"), "true");
+    assert.equal(await slide.textContent(), "停止幻灯片");
+    assert.equal(await visibleLetters(), "AB", "keeps the first pair of letters when enabled");
+    await page.clock.fastForward(5000);
+    assert.equal(await visibleLetters(), "CD", "slide mode advances after five seconds");
+    await page.clock.fastForward(5000);
+    assert.equal(await visibleLetters(), "EF", "slide mode continues at five-second intervals");
+    await slide.click();
+    assert.equal(await slide.getAttribute("aria-pressed"), "false");
+    assert.equal(await slide.textContent(), "幻灯片模式");
+    await page.clock.fastForward(5000);
+    assert.equal(await visibleLetters(), "EF", "stopping prevents the next automatic turn");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
 
     const gamepad = (axes, pressed = []) => page.evaluate(async ({ axes, pressed }) => {
       window.__pad.axes = axes;
@@ -73,25 +99,25 @@ try {
     const center = [0, 0, 0, 0];
     await gamepad(center);
     await gamepad([.32, 0, 0, 0]);
-    assert.equal(await upper.textContent(), "A", "stick jitter stays in place");
+    assert.equal(await visibleLetters(), "AB", "stick jitter stays in place");
     await gamepad([1, 0, 0, 0]);
     await gamepad([1, 0, 0, 0], [15]);
-    assert.equal(await upper.textContent(), "B", "held stick and matching D-pad turn only once");
+    assert.equal(await visibleLetters(), "CD", "held stick and matching D-pad turn only once");
     await gamepad(center);
     await gamepad([0, 0, 1, 0]);
-    assert.equal(await upper.textContent(), "C", "right stick also turns");
+    assert.equal(await visibleLetters(), "EF", "right stick also turns");
     await gamepad(center);
     await gamepad(center, [14]);
-    assert.equal(await upper.textContent(), "B", "D-pad left turns");
+    assert.equal(await visibleLetters(), "CD", "D-pad left turns");
     await gamepad(center);
     await gamepad(center, [15]);
-    assert.equal(await upper.textContent(), "C", "D-pad right turns");
+    assert.equal(await visibleLetters(), "EF", "D-pad right turns");
     await gamepad(center);
     await gamepad(center, [7]);
     await page.waitForFunction(() => window.STUDY_FULLSCREEN_SHELL.isFullscreen());
     await gamepad(center);
     await gamepad(center, [14]);
-    assert.equal(await upper.textContent(), "B", "D-pad works in fullscreen");
+    assert.equal(await visibleLetters(), "CD", "D-pad works in fullscreen");
     await gamepad(center);
     await gamepad(center, [5]);
     await page.waitForURL(url => url.pathname.endsWith("/index.html"));
@@ -99,7 +125,7 @@ try {
     assert.equal(await page.evaluate(() => localStorage.getItem("mario-alphabet-v1")), "legacy-save-fixture");
     assert.equal(await page.evaluate(() => window.STUDY_FULLSCREEN_SHELL.isFullscreen()), true);
     assert.deepEqual(errors, []);
-    console.log(`PASS Microsoft Edge ${width}: 26 pairs/colors, layout, tap/click, keyboard, virtual controller, fullscreen and return`);
+    console.log(`PASS Microsoft Edge ${width}: 26 pairs/colors, compact layout, slide mode, keyboard, virtual controller, fullscreen and return`);
     await context.close();
   }
 } finally { await browser.close(); }

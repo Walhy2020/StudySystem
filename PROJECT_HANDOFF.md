@@ -1,13 +1,25 @@
 # StudySystem cross-device handoff
 
-Last updated: 2026-12-12
+Last updated: 2026-12-13
 Repository: `https://github.com/Walhy2020/StudySystem.git`
 Branch: `main`
 Baseline before this handoff document: `3a6815d`
 
 ## Company-computer quick start
 
-System display version: **v1.0.111** (2026-12-12). The visible 字母 tab opens
+System display version: **v1.0.112** (2026-12-13). The visible 字母 tab opens
+`letter-cards.html` at Aa and Bb. Each page displays two letters with their
+uppercase and lowercase forms. Opening the page shuffles the muted palette,
+assigning the same color to both forms of each letter. The top-right slideshow
+advances every five seconds and wraps after Yy and Zz. The bottom controls are
+removed. Keyboard arrows, either horizontal stick, and the D-pad still turn
+pages. The legacy lesson remains at `alphabet.html`.
+
+Validation: Edge at 1440px and 390px checked all 13 pages, both forms and
+the shuffled colors of all 26 letters, slideshow timing and stop, keyboard,
+simulated gamepad navigation and fullscreen. Syntax and 327 Node tests pass.
+
+Previous **v1.0.111** (2026-12-12). The visible 字母 tab opens
 `letter-cards.html` at Aa. Each A–Z pair has a distinctive color shared by both cases.
 Buttons, keyboard arrows, either horizontal stick, and the D-pad turn one page
 per gesture, wrapping A/Z. The shared cursor routes input only to the active

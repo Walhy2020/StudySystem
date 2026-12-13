@@ -3,7 +3,7 @@ import { confirmStudyDialog } from "./study-dialog.js?v=1.0";
 import { PhoneticsEngine } from "./phonetics-engine.js?v=1.2";
 import { cancelPhoneticSpeech, speakPhoneticExample } from "./phonetics-tts.js?v=1.4";
 import { AlphabetStorage } from "./alphabet-storage.js?v=1.0";
-import { APP_VERSION, PHASE } from "./constants.js?v=1.0.112";
+import { APP_VERSION, PHASE } from "./constants.js?v=1.0.113";
 
 const items = ALPHABET_ITEMS;
 const allMasteredMessage = `${items.length} 项字母均已标为“完全认识”，暂无新字母或待复习项。`;

@@ -17,9 +17,31 @@ body { margin: 0; }
 
 .letter-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px 12px;
+}
+
+.letter-slide-controls,
+.letter-slide-interval {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.letter-slide-controls { margin-inline-start: auto; }
+.letter-slide-interval { font-weight: 650; white-space: nowrap; }
+
+.letter-slide-interval input {
+  width: 62px;
+  min-height: 44px;
+  padding-inline-start: 8px;
+  border: 1px solid #c8d1e1;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
 }
 
 .letter-toolbar a,
@@ -65,7 +87,7 @@ body { margin: 0; }
 .letter-toolbar button:hover,
 .letter-toolbar button:focus-visible { filter: brightness(.94); }
 .letter-toolbar a:hover { background: #e9edf5; }
-:where(.letter-toolbar button, .letter-toolbar a):focus-visible {
+:where(.letter-toolbar button, .letter-toolbar a, .letter-slide-interval input):focus-visible {
   outline: 3px solid #253453;
   outline-offset: 4px;
 }
@@ -75,11 +97,14 @@ body { margin: 0; }
     align-items: flex-start;
   }
   .letter-toolbar a,
-  .letter-toolbar button {
-    min-height: 42px;
+  .letter-toolbar button,
+  .letter-slide-interval input {
+    min-height: 44px;
     padding-inline: 12px;
     font-size: 14px;
   }
+  .letter-slide-interval { font-size: 14px; }
+  .letter-slide-interval input { padding-inline: 6px; width: 52px; }
 }
 
 @media (max-aspect-ratio: 1/1) {

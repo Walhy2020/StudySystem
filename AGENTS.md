@@ -18,7 +18,7 @@ The application is a build-free local learning website served by `server.py`.
 - `pinyin.html`, `pinyin.css`, `src/pinyin-*`, `data/pinyin.js`: standalone 63-item Pinyin module, reusing the IPA learning policy with independent state.
 - `word-learning.html`, `word-learning.css`, `word-learning.js`, `src/word-learning-model.js`: standalone English vocabulary module; directly reuses HanziEngine with a definition catalog automatically merged from Book1, themes and scenarios, deduplicated by normalized spelling.
 - `alphabet.html`, `alphabet.css`, `data/alphabet.js`, `src/alphabet-*`: 26 English letters A–Z, upper/lower case paired; directly reuses PhoneticsEngine with independent state.
-- `letter-cards.html`, `letter-cards.css`, `src/letter-cards.js`: visible Alphabet tab. Opens at Aa and Bb, with two letters per page and matching colors for their uppercase and lowercase forms. Keyboard or controller turns pages. The top-right slide mode advances every five seconds. The old alphabet lesson is temporarily hidden from navigation.
+- `letter-cards.html`, `letter-cards.css`, `src/letter-cards.js`: visible Alphabet tab. Opens at Aa and Bb, with two letters per page and matching colors for their uppercase and lowercase forms. Keyboard or controller turns pages. The top-right slide mode uses a configurable interval (1–60 seconds, default 5). The old alphabet lesson is temporarily hidden from navigation.
 - `module-navigation.css`: shared responsive navigation for nine learning modules and the independent Games tab.
 - `games.html`, `games.css`: independent top-level game selection, using the scenario card layout; Bomb and Snake enter here and return here.
 - `theme-learning.html`, `theme-learning.css`, `theme-learning.js`: themed English learning.
@@ -67,6 +67,7 @@ Browser progress is local to each browser profile and is not synchronized by Git
 - Hanzi writes `mario-hanzi-refactor-v1`; legacy `mario-literacy-desktop-mvp-v1` is migration input.
 - Phonetics writes `mario-phonetics-v1` only.
 - Alphabet writes `mario-alphabet-v1` only, with no cross-module migration. Review includes every non-mastered letter (0–26), using the unchanged IPA three-item/one-correct/manual-finish and wrong-item three-repair policy.
+- Letter cards write only the slideshow interval preference to `mario-letter-card-slide-seconds-v1`.
 - Pinyin writes `mario-pinyin-v1` only; it never imports or resets Hanzi/IPA progress. Each review includes all non-mastered Pinyin items (0–63).
 - Words writes `mario-word-learning-v1` only. Import all source definitions, not just learned words; IDs are `word:<normalized spelling>`. Use unchanged Hanzi rules (3 new, 3 correct each, mixed round, fixed daily review up to20). New source content joins automatically after refresh without resetting existing records. Source modules' progress and overall review aggregation remain untouched. Left lesson panel shows the picture with its Chinese translation always visible below during an active lesson; English and IPA stay concealed until Show/Space/Y. Abstract words may use their source scene as context.
 - Bomb maze writes `mario-bomb-game-progress-v1` and only reads Hanzi sources needed for its learning pool.

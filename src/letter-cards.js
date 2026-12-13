@@ -8,10 +8,22 @@ const colors = [
 ];
 const pairs = [...document.querySelectorAll(".letter-pair")];
 const toggleSlide = document.getElementById("toggleSlide");
+const slideInput = document.getElementById("slideSeconds");
 const pageCount = ALPHABET_ITEMS.length / pairs.length;
-const slideDelay = 5000;
+const slideStorageKey = "mario-letter-card-slide-seconds-v1";
 let page = 0;
 let slideTimer = null;
+let slideSeconds = slideInput.valueAsNumber;
+
+function validSlideSeconds(value) {
+  return Number.isInteger(value) && value >= Number(slideInput.min) && value <= Number(slideInput.max);
+}
+
+try {
+  const saved = Number(localStorage.getItem(slideStorageKey));
+  if (validSlideSeconds(saved)) slideSeconds = saved;
+} catch {}
+slideInput.value = String(slideSeconds);
 
 for (let index = colors.length - 1; index > 0; index--) {
   const pick = Math.floor(Math.random() * (index + 1));
@@ -35,7 +47,7 @@ function turn(direction) {
 
 function setSlideMode(active) {
   clearInterval(slideTimer);
-  slideTimer = active ? setInterval(() => turn(1), slideDelay) : null;
+  slideTimer = active ? setInterval(() => turn(1), slideSeconds * 1000) : null;
   toggleSlide.setAttribute("aria-pressed", String(active));
   toggleSlide.textContent = active ? "停止幻灯片" : "幻灯片模式";
 }
@@ -43,6 +55,17 @@ function setSlideMode(active) {
 toggleSlide.addEventListener("click", () => {
   setSlideMode(slideTimer === null);
 });
+
+slideInput.addEventListener("change", () => {
+  const next = slideInput.valueAsNumber;
+  if (validSlideSeconds(next) && next !== slideSeconds) {
+    slideSeconds = next;
+    try { localStorage.setItem(slideStorageKey, String(slideSeconds)); } catch {}
+    if (slideTimer !== null) setSlideMode(true);
+  }
+  slideInput.value = String(slideSeconds);
+});
+
 function manualTurn(direction) {
   turn(direction);
   if (slideTimer !== null) setSlideMode(true);
@@ -52,6 +75,7 @@ window.addEventListener("studysystem:letter-turn", event => manualTurn(event.det
 window.addEventListener("pagehide", () => setSlideMode(false));
 window.addEventListener("studysystem:fullscreen-navigation", () => setSlideMode(false));
 document.addEventListener("keydown", event => {
+  if (event.target === slideInput) return;
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
   const direction = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
   if (!direction) return;

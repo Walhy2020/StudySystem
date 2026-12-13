@@ -30,11 +30,13 @@ try {
     const pairs = content.locator(".letter-pair");
     const visibleLetters = () => pairs.evaluateAll(nodes => nodes.map(pair => pair.children[0].textContent).join(""));
     const slide = content.locator("#toggleSlide");
+    const interval = content.locator("#slideSeconds");
     await pairs.first().waitFor();
     await page.waitForFunction(() => !window.STUDY_FULLSCREEN_SHELL.isNavigating());
     assert.equal(await visibleLetters(), "AB");
     assert.equal(await content.locator("main > *").count(), 2, "only the toolbar and letters");
     assert.equal(await slide.getAttribute("aria-pressed"), "false");
+    assert.equal(await interval.inputValue(), "5");
     await page.screenshot({ path: `tmp/letter-cards-${width}.png` });
 
     const colors = new Set();
@@ -80,11 +82,23 @@ try {
     assert.equal(await visibleLetters(), "CD", "slide mode advances after five seconds");
     await page.clock.fastForward(5000);
     assert.equal(await visibleLetters(), "EF", "slide mode continues at five-second intervals");
+    await interval.fill("8");
+    await interval.press("ArrowLeft");
+    assert.equal(await visibleLetters(), "EF", "editing the interval does not turn the page");
+    await interval.press("Tab");
+    await page.clock.fastForward(6000);
+    assert.equal(await visibleLetters(), "EF", "changing the interval replaces the old timer");
+    await page.clock.fastForward(2000);
+    assert.equal(await visibleLetters(), "GH", "slides advance at the new interval");
     await slide.click();
     assert.equal(await slide.getAttribute("aria-pressed"), "false");
     assert.equal(await slide.textContent(), "幻灯片模式");
-    await page.clock.fastForward(5000);
-    assert.equal(await visibleLetters(), "EF", "stopping prevents the next automatic turn");
+    await interval.fill("0");
+    await interval.press("Tab");
+    assert.equal(await interval.inputValue(), "8", "invalid interval restores the previous preference");
+    await page.clock.fastForward(8000);
+    assert.equal(await visibleLetters(), "GH", "stopping prevents the next automatic turn");
+    await page.keyboard.press("ArrowLeft");
     await page.keyboard.press("ArrowLeft");
     await page.keyboard.press("ArrowLeft");
 
@@ -124,6 +138,9 @@ try {
     await content.locator('nav a[href="./letter-cards.html"]').waitFor();
     assert.equal(await page.evaluate(() => localStorage.getItem("mario-alphabet-v1")), "legacy-save-fixture");
     assert.equal(await page.evaluate(() => window.STUDY_FULLSCREEN_SHELL.isFullscreen()), true);
+    await page.goto(base + "letter-cards.html");
+    await page.waitForFunction(() => document.getElementById("slideSeconds")?.value === "8");
+    assert.equal(await page.locator("#toggleSlide").getAttribute("aria-pressed"), "false");
     assert.deepEqual(errors, []);
     console.log(`PASS Microsoft Edge ${width}: 26 pairs/colors, compact layout, slide mode, keyboard, virtual controller, fullscreen and return`);
     await context.close();

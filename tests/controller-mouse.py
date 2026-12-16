@@ -17,12 +17,16 @@ class FakeGuard:
     installed = True
 
     def __init__(self):
+        self.window = 123
         self.closed = False
         self.updates = []
         self.updated = threading.Event()
 
     def authorize(self, client, active):
         self.authorization = (client, active)
+
+    def foreground_window(self):
+        return self.window
 
     def update(self, mode, connected):
         self.updates.append((mode, connected))
@@ -81,7 +85,8 @@ class MouseTests(unittest.TestCase):
         calls = []
         e = MouseEngine(lambda *args: calls.append(args), desktop=True)
         def step(buttons=0, x=0, focused=False, active=False, slot=0):
-            e.step({slot: (buttons, x, 0)}, active, focused, 10, .02, focused=focused)
+            view = slot if buttons & VIEW and active else None
+            e.step({slot: (buttons, x, 0)}, active, focused, 10, .02, focused=focused, view_slot=view)
         step(VIEW, x=1)
         self.assertEqual(e.mode, "system")
         self.assertEqual(calls, [], "Held connection cannot emit until neutral")
@@ -111,7 +116,8 @@ class MouseTests(unittest.TestCase):
         calls = []
         e = MouseEngine(lambda *args: calls.append(args), desktop=True)
         def step(buttons=0, x=0, focused=True, active=True, slot=0):
-            e.step({slot: (buttons, x, 0)}, active, True, 10, .02, focused=focused)
+            view = slot if buttons & VIEW and active else None
+            e.step({slot: (buttons, x, 0)}, active, True, 10, .02, focused=focused, view_slot=view)
         step(); step(VIEW); step()
         self.assertEqual(e.mode, "system")
         step(A, x=1, active=False)
@@ -147,8 +153,39 @@ class MouseTests(unittest.TestCase):
         service.engine = MouseEngine(emit)
         service.guard = FakeGuard()
         import time
-        service.clients = {"test-client": (time.monotonic(), True)}
+        service.clients = {"test-client": (time.monotonic(), True, True, 123)}
         return service
+
+    def test_view_requires_fresh_foreground_focus_even_with_a_live_lease(self):
+        for desktop in (False, True):
+            with self.subTest(desktop=desktop):
+                calls = []
+                service = self.polled_service(lambda *args: calls.append(args))
+                service.desktop = desktop
+                service.engine = MouseEngine(lambda *args: calls.append(args), desktop=desktop)
+                service.engine.mode = service.engine.page_mode = "system"
+                service.engine.slot = 0
+                def attach(now, active=True):
+                    with patch("controller_mouse.time.monotonic", return_value=now):
+                        service.attach("test-client", active, focused=active)
+                def step(now, buttons=0, x=0):
+                    with patch("controller_mouse.time.monotonic", return_value=now):
+                        service.poll_once(lambda: {0: (buttons, x, 0)}, now - .02)
+
+                attach(10); step(10.01)
+                service.guard.window = 456
+                step(10.05, VIEW); step(10.07); step(10.09, x=1)
+                self.assertEqual(service.engine.mode, "system", "Other window ignores View instantly")
+                self.assertEqual(calls[-1][0], "move", "Desktop mouse keeps moving outside learning")
+                service.guard.window = 123
+                attach(10.10); step(10.11); step(10.12, VIEW)
+                self.assertEqual(service.engine.mode, "system", "Old focus sample cannot authorize a switch")
+                attach(10.20, False); step(10.21, VIEW)
+                self.assertEqual(service.engine.mode, "system", "Switching tabs cancels the pending View")
+                attach(10.29); step(10.30, VIEW)
+                self.assertEqual(service.engine.mode, "system", "Returning with View still held cannot switch")
+                step(10.31); step(10.32, VIEW); attach(10.41); step(10.42)
+                self.assertEqual(service.engine.mode, "web", "A new press while focused switches once")
 
     def test_read_error_recovers_without_replaying_held_view(self):
         import time
@@ -170,6 +207,10 @@ class MouseTests(unittest.TestCase):
         self.assertEqual(service.guard.updates[-1], ("web", True))
         self.assertEqual(service.engine.mode, "web", "Reconnect-held View ignored on new slot")
         poll(0); poll(VIEW)
+        pressed_at = service.view_gate.pending[2]
+        with patch("controller_mouse.time.monotonic", return_value=pressed_at + .1):
+            service.attach("test-client", True)
+            poll(0)
         self.assertEqual(service.engine.mode, "system", "Fresh press works after reconnection")
         self.assertEqual(calls, [])
 
@@ -271,7 +312,8 @@ class MouseTests(unittest.TestCase):
         calls = []
         e = MouseEngine(lambda *args: calls.append(args))
         def step(buttons=0, x=0, y=0, now=1, active=True, alive=True, slot=0):
-            e.step({slot: (buttons, x, y)}, active, alive, now, .02)
+            fresh = buttons & VIEW and slot in e.previous and not e.previous[slot] & VIEW
+            e.step({slot: (buttons, x, y)}, active, alive, now, .02, view_slot=slot if fresh and active else None)
         step(VIEW)  # Held on first connection.
         self.assertEqual(e.mode, "web")
         step(); step(VIEW, active=False)
@@ -288,8 +330,9 @@ class MouseTests(unittest.TestCase):
         step(); step(B)
         self.assertEqual(calls[-1][0], "right")
         step(); step(VIEW, active=False)
-        self.assertEqual(e.mode, "web", "View exits even away from browser")
-        step(VIEW); self.assertEqual(e.mode, "web")
+        self.assertEqual(e.mode, "system", "View outside the browser cannot disable system mouse")
+        step(VIEW); self.assertEqual(e.mode, "system")
+        step(); step(VIEW); self.assertEqual(e.mode, "web")
         step(); step(VIEW); step(); step(alive=False)
         self.assertEqual(e.mode, "web")
         step(); step(VIEW); step(); step(now=122)
@@ -304,7 +347,7 @@ class MouseTests(unittest.TestCase):
         e.step({0: (0, 0, 0), 2: (0, 0, 0)}, True, True, 1, .02)
         e.step({0: (0x0200, 0, 0), 2: (0, 0, 0)}, True, True, 1, .02)  # RB != View
         self.assertEqual(e.mode, "web"); self.assertEqual(calls, [])
-        e.step({0: (0, 0, 0), 2: (VIEW, 0, 0)}, True, True, 1, .02)
+        e.step({0: (0, 0, 0), 2: (VIEW, 0, 0)}, True, True, 1, .02, view_slot=2)
         self.assertEqual(e.slot, 2)
         e.step({0: (A, 1, 1), 2: (0, 0, 0)}, False, True, 1, .02)
         self.assertEqual(calls, [])

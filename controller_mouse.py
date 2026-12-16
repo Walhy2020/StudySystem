@@ -9,6 +9,31 @@ from controller_pointer_guard import windows_motion_guard
 VIEW, A, B = 0x0020, 0x1000, 0x2000
 
 
+class ViewFocusGate:
+    """A physical View edge needs a new focus sample from the same page and window."""
+    def __init__(self):
+        self.pending = None
+
+    def step(self, pads, previous, presence, now, allowed_slot=None):
+        if not presence:
+            self.pending = None
+            return None
+        owner, reported_at = presence
+        if self.pending:
+            slot, requested_by, pressed_at = self.pending
+            if owner != requested_by or slot not in pads or now - pressed_at > 1.2:
+                self.pending = None
+            elif reported_at > pressed_at + .05:
+                self.pending = None
+                return slot
+        for slot, pad in pads.items():
+            if ((allowed_slot is None or slot == allowed_slot) and slot in previous
+                    and pad[0] & VIEW and not previous[slot] & VIEW):
+                self.pending = (slot, owner, now)
+                break
+        return None
+
+
 class MouseEngine:
     """Pure state machine; tests inject a fake output, never desktop input."""
     def __init__(self, emit, desktop=False):
@@ -29,31 +54,27 @@ class MouseEngine:
         self.fraction = [0.0, 0.0]
         self.scroll_fraction = [0.0, 0.0]
 
-    def step(self, pads, active, alive, now, dt, focused=None):
+    def step(self, pads, active, alive, now, dt, focused=None, view_slot=None):
         old = self.previous
         self.previous = {slot: pad[0] for slot, pad in pads.items()}
         if self.desktop:
-            return self.desktop_step(pads, old, active, active if focused is None else focused, now, dt)
+            return self.desktop_step(pads, old, active, active if focused is None else focused, now, dt, view_slot)
         if self.mode == "system" and (self.slot not in pads or not alive or
                                       now - self.last_input > 120 or now - self.started > 1800):
             self.reset()
-        # A held View on startup/reconnection is not a fresh press.
-        for slot, pad in pads.items():
-            buttons = pad[0]
-            fresh = slot in old and buttons & VIEW and not old[slot] & VIEW
-            if fresh and (self.mode == "system" and slot == self.slot or self.mode == "web" and active):
-                if self.mode == "system":
-                    self.reset()
-                else:
-                    self.mode, self.slot = "system", slot
-                    self.armed = False
-                    self.last_input = self.started = now
-                return
+        if active and view_slot in pads:
+            if self.mode == "system" and view_slot == self.slot:
+                self.reset()
+            elif self.mode == "web":
+                self.mode, self.slot = "system", view_slot
+                self.armed = False
+                self.last_input = self.started = now
+            return
         if self.mode != "system":
             return
         self.output(pads, old, now, dt)
 
-    def desktop_step(self, pads, old, active, focused, now, dt):
+    def desktop_step(self, pads, old, active, focused, now, dt, view_slot):
         # Desktop output never needs a web lease. Only a focused learning page
         # can toggle View; leaving it always restores desktop control.
         desired = self.page_mode if focused else "system"
@@ -70,8 +91,7 @@ class MouseEngine:
             self.armed = False
             self.fraction = [0.0, 0.0]
             self.scroll_fraction = [0.0, 0.0]
-        buttons = pads[self.slot][0]
-        if active and self.slot in old and buttons & VIEW and not old[self.slot] & VIEW:
+        if focused and active and view_slot == self.slot:
             self.page_mode = self.mode = "web" if self.page_mode == "system" else "system"
             self.armed = False
             self.fraction = [0.0, 0.0]
@@ -187,7 +207,7 @@ class ControllerMouse:
         self.lock = threading.RLock()
         self.stop = threading.Event()
         self.clients = {}
-        self.focus_clients = {}
+        self.view_gate = ViewFocusGate()
         self.worker = None
         self.engine = None
         self.supported = False
@@ -216,10 +236,9 @@ class ControllerMouse:
             self.clients = {k: v for k, v in self.clients.items() if now - v[0] < 5}
             if client not in self.clients and len(self.clients) >= 16:
                 raise ValueError("Too many clients")
-            self.clients[client] = (now, active)
-            self.focus_clients = {k: v for k, v in self.focus_clients.items() if k in self.clients}
-            self.focus_clients[client] = (now, active if focused is None else focused)
             self.start()
+            window = self.guard.foreground_window() if self.guard else None
+            self.clients[client] = (now, active, active if focused is None else focused, window)
             if self.guard:
                 self.guard.authorize(client, active)
             return self.status()
@@ -233,6 +252,7 @@ class ControllerMouse:
         with self.lock:
             self.engine.reset()
             self.engine.previous = {}  # Reconnected/held View cannot become a fresh edge.
+            self.view_gate.pending = None
             self.supported = False
             self.reason = reason
             if self.guard:
@@ -254,11 +274,19 @@ class ControllerMouse:
         with self.lock:
             if not self.output_failed:
                 self.supported, self.reason = True, ""
-                active = any(enabled and after_read - at < 1.5 for at, enabled in self.clients.values())
-                alive = any(after_read - at < 5 for at, _ in self.clients.values())
-                focused = any(enabled and after_read - at < 1.5 for at, enabled in self.focus_clients.values())
+                window = self.guard.foreground_window() if self.guard else None
+                focused_clients = [
+                    (at, client, active) for client, (at, active, focused, hwnd) in self.clients.items()
+                    if focused and window and hwnd == window and after_read - at < 1.5
+                ]
+                latest = max(focused_clients, default=None)
+                active = bool(latest and latest[2])
+                presence = ((latest[1], window), latest[0]) if active else None
+                alive = any(after_read - value[0] < 5 for value in self.clients.values())
+                allowed_slot = self.engine.slot if self.desktop or self.engine.mode == "system" else None
+                view_slot = self.view_gate.step(pads, self.engine.previous, presence, after_read, allowed_slot)
                 try:
-                    self.engine.step(pads, active, alive, after_read, after_read - last, focused=focused if self.desktop else None)
+                    self.engine.step(pads, active, alive, after_read, after_read - last, focused=bool(latest), view_slot=view_slot)
                 except Exception:
                     # Never repeatedly retry rejected desktop output. Web-only
                     # guarding still needs fresh read-only connection samples.

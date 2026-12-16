@@ -1,6 +1,6 @@
 import { HanziEngine } from "./src/engine.js";
 import { confirmStudyDialog } from "./src/study-dialog.js?v=1.0";
-import { APP_VERSION, PHASE } from "./src/constants.js?v=1.0.113";
+import { APP_VERSION, PHASE } from "./src/constants.js?v=1.0.115";
 import { THEME_CONFIGS, speakEnglish } from "./theme-learning.js?v=2.28";
 import { buildThemeCatalog, renderArt } from "./src/theme-overview.js?v=1.21";
 import { buildWordLearningItems, WordLearningStorage } from "./src/word-learning-model.js?v=1.1";

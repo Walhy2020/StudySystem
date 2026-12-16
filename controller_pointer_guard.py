@@ -82,7 +82,10 @@ class WindowsMotionGuard:
         self.ready.wait(1)
 
     def authorize(self, client, active):
-        self.policy.authorize(client, active, self.user.GetForegroundWindow(), time.monotonic())
+        self.policy.authorize(client, active, self.foreground_window(), time.monotonic())
+
+    def foreground_window(self):
+        return self.user.GetForegroundWindow()
 
     def update(self, mode, connected):
         self.policy.web, self.policy.connected = mode == "web", connected

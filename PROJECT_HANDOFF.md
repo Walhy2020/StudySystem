@@ -1,13 +1,18 @@
 # StudySystem cross-device handoff
 
-Last updated: 2026-12-13
+Last updated: 2026-12-14
 Repository: `https://github.com/Walhy2020/StudySystem.git`
 Branch: `main`
 Baseline before this handoff document: `3a6815d`
 
 ## Company-computer quick start
 
-System display version: **v1.0.113** (2026-12-13). Letter cards accept a 1–60
+System display version: **v1.0.115** (2026-12-14). Xbox View toggles mouse
+mode only after a fresh focus report from the foreground learning page. The
+desktop mouse stays available outside the learning page. Restart the native
+controller service with `scripts/start-desktop-mouse.ps1` to load this change.
+
+Previous **v1.0.113** (2026-12-13). Letter cards accept a 1–60
 second slide interval, defaulting to 5. An edit restarts the active interval
 from the current page. The browser saves only this preference in
 `mario-letter-card-slide-seconds-v1`.
